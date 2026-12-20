@@ -1,11 +1,11 @@
-(ns scripts.wallpaper)
+(ns wallpaper
+  (:require [babashka.process :refer [shell process]]
+            [babashka.fs :refer [home]] 
+            [clojure.string :as str]
+            [utils :as utils]))
 
-(require '[babashka.process :refer [shell process]]
-         '[babashka.fs :refer [home]] 
-         '[clojure.string :as str])
 
-(shell {:continue true} "pkill -x fuzzel")
-(shell {:continue true} "pkill -x nsxiv")
+(utils/reset)
 
 (defn set-wall [path]
   (let [pids (-> (shell {:out :string :continue true} "pgrep swaybg") :out str/split-lines not-empty)]
@@ -20,5 +20,3 @@
       (str/includes? wall-path " ") (throw (ex-info "ERROR: Multiple wallpapers selected" {:exit 1}))
       (not-empty wall-path) (set-wall wall-path)
       :else (throw (ex-info "ERROR: No wallpaper selected" {:exit 1})))))
-
-(select-wallpaper)
