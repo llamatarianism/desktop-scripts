@@ -1,7 +1,8 @@
-(ns scripts.weather)
+(ns weather 
+  (:require [cheshire.core :as json]
+            [babashka.http-client :as http]
+            [clojure.string :as str]))
 
-(require '[cheshire.core :as json]
-         '[babashka.http-client :as http])
 
 (def icons [" " " " "󰖐 " "󰖐 " "" " " " " "󰖔 " " " " " "󰼶 " "󰼶 " "󰙿 " "" "" "󰖓 "
         " " " " "󰼶 " "󰼶 " "󰙿 " "" "" "󰖓 " " " " " "󰼶 " "󰼶 ""󰙿 " "" "" "󰖓 "" " " "
