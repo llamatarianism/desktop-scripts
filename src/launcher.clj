@@ -2,7 +2,6 @@
   (:require [utils :as utils]
             [babashka.process :refer [shell]]))
 
-(utils/reset)
-
 (defn launch []
+  (utils/reset)
   (shell "fuzzel" "-p   " "-w 40"))

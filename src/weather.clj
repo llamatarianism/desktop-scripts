@@ -5,8 +5,8 @@
 
 
 (def icons [" " " " "󰖐 " "󰖐 " "" " " " " "󰖔 " " " " " "󰼶 " "󰼶 " "󰙿 " "" "" "󰖓 "
-        " " " " "󰼶 " "󰼶 " "󰙿 " "" "" "󰖓 " " " " " "󰼶 " "󰼶 ""󰙿 " "" "" "󰖓 "" " " "
-        "󰼶 " "󰼶 " "󰙿 " "" ""  "󰖓 "])
+            " " " " "󰼶 " "󰼶 " "󰙿 " "" "" "󰖓 " " " " " "󰼶 " "󰼶 ""󰙿 " "" "" "󰖓 "" " " "
+            "󰼶 " "󰼶 " "󰙿 " "" ""  "󰖓 "])
 
 (def phase-map {"New Moon" ""     
                 "Waxing Crescent" ""
@@ -18,7 +18,6 @@
                 "Waning Crescent" ""})
 
 
-(defn get-weather [] (json/parse-string (:body (http/get "https://wttr.in/?format=j2"))))
 
 (defn get-temp [w] (get-in w ["current_condition" 0 "temp_C"]))
 
@@ -31,6 +30,9 @@
   (let [phase (get-in w ["weather" 0 "astronomy" 0 "moon_phase"])]
     (get phase-map phase)))
 
-(let [[icon temp phase] ((juxt get-icon get-temp get-phase) get-weather)]
-  (print (json/generate-string {"text" (str icon temp "°C")
-                                "alt" (str "MOON: " phase)})))
+(defn get-weather [] (json/parse-string (:body (http/get "https://wttr.in/?format=j2"))))
+
+(defn format-weather []
+  (let [[icon temp phase] ((juxt get-icon get-temp get-phase) (get-weather))]
+    (print (json/generate-string {"text" (str icon temp "°C")
+                                  "alt" (str "MOON: " phase)}))))

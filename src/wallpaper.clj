@@ -4,19 +4,26 @@
             [clojure.string :as str]
             [utils :as utils]))
 
+(defn extract-pids [proc]
+  (->> proc :out str/split-lines (remove str/blank?) not-empty))
 
-(utils/reset)
+(defn validate-selection [s]
+  (cond
+    (str/blank? s)        {:valid? false :err "No wallpaper selected"}
+    (re-find #"\s" s)     {:valid? false :err "Multiple wallpapers selected"}
+    :else                 {:valid? true}))
 
 (defn set-wall [path]
-  (let [pids (-> (shell {:out :string :continue true} "pgrep swaybg") :out str/split-lines not-empty)]
+  (let [pids (extract-pids (shell {:out :string :continue true} "pgrep swaybg"))]
     (process ["swaybg" "-i" path "-m" "fill"] {:continue true :err :discard})
     (when pids
       (Thread/sleep 1000)
       (doseq [pid pids] (shell {:continue true} "kill" pid)))))
-    
+
 (defn select-wallpaper []
-  (let [wall-path (-> (shell {:out :string :continue true} "nsxiv -to" (str (home) "/Pictures/Wallpapers")) :out str/trim)]
-    (cond
-      (str/includes? wall-path " ") (throw (ex-info "ERROR: Multiple wallpapers selected" {:exit 1}))
-      (not-empty wall-path) (set-wall wall-path)
-      :else (throw (ex-info "ERROR: No wallpaper selected" {:exit 1})))))
+  (utils/reset)
+  (let [path (-> (shell {:out :string :continue true} "nsxiv -to" (str (home) "/Pictures/Wallpapers")) :out str/trim)
+        {valid :valid? err :err} (validate-selection path)]
+    (if valid
+      (set-wall path)
+      (throw (ex-info err {:exit 1})))))
