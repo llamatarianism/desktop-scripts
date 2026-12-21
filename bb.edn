@@ -1,2 +1,2 @@
 {:paths ["src"]
- :tasks {main (exec 'main/-main)}}
+ :tasks {main main/-main}}
